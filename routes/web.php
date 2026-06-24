@@ -142,10 +142,16 @@ Route::middleware('auth')->group(function () {
         }
 
         $tileImages = [];
+        Log::info("Loading analysis ID {$id}. Tiles column: " . ($analysis->tiles ?? 'NULL'));
+
         if ($analysis->tiles && is_string($analysis->tiles)) {
             $localTilesDir = rtrim(config('services.ai.local_path'), '/') . '/' . rtrim($analysis->tiles, '/');
-            if (is_dir($localTilesDir)) {
+            $dirExists = is_dir($localTilesDir);
+            Log::info("Resolved localTilesDir: {$localTilesDir}. Is directory: " . ($dirExists ? 'YES' : 'NO'));
+
+            if ($dirExists) {
                 $files = glob($localTilesDir . '/*_tile_*.png');
+                Log::info("Glob search in {$localTilesDir} found " . ($files ? count($files) : 0) . " files.");
                 if ($files) {
                     natsort($files);
                     foreach ($files as $file) {
