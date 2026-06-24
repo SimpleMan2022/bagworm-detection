@@ -218,12 +218,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/hasil-analisis/{id}/image', function ($id) {
         try {
             $analysis = Analysis::findOrFail($id);
+            Log::info("Image request for analysis ID {$id}. DB result_image: " . ($analysis->result_image ?? 'NULL'));
+            
             if (!$analysis->result_image) {
+                Log::warning("No result_image path in DB for analysis ID {$id}.");
                 abort(404, 'Gambar tidak ditemukan.');
             }
 
             // Try local file first (fast & memory-efficient)
             $localPath = rtrim(config('services.ai.local_path'), '/') . '/' . ltrim($analysis->result_image, '/');
+            Log::info("Resolved localPath: {$localPath}. Config local_path: " . config('services.ai.local_path') . ". File exists: " . (file_exists($localPath) ? 'YES' : 'NO'));
+
             if (file_exists($localPath)) {
                 Log::info("Serving image directly from local filesystem: {$localPath}");
                 return response()->file($localPath);
@@ -235,8 +240,10 @@ Route::middleware('auth')->group(function () {
                 ? $analysis->result_image
                 : $aiServiceUrl . '/' . ltrim($analysis->result_image, '/');
 
-            Log::info("Proxying image request via stream from {$imageUrl}");
-            $response = Http::timeout(60)->withOptions(['stream' => true])->get($imageUrl);
+            Log::info("Local file not found. Proxying image from: {$imageUrl}");
+            $response = Http::timeout(15)->withOptions(['stream' => true])->get($imageUrl);
+            Log::info("Proxy response status: " . $response->status());
+
             if ($response->successful()) {
                 return response()->stream(function () use ($response) {
                     $body = $response->getBody();
@@ -247,6 +254,8 @@ Route::middleware('auth')->group(function () {
                     'Content-Type' => $response->header('Content-Type') ?: 'image/png',
                     'Content-Length' => $response->header('Content-Length'),
                 ]);
+            } else {
+                Log::error("Proxy request failed with status: " . $response->status() . " Body: " . substr($response->body(), 0, 500));
             }
         } catch (\Exception $e) {
             Log::error("Proxy Image failed: " . $e->getMessage());
