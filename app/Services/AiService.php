@@ -12,7 +12,7 @@ class AiService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim(env('AI_SERVICE_URL', 'http://localhost:5000'), '/');
+        $this->baseUrl = rtrim(config('services.ai.url', 'http://localhost:5000'), '/');
     }
 
     /**

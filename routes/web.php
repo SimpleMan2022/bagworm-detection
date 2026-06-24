@@ -188,7 +188,7 @@ Route::middleware('auth')->group(function () {
                 ]);
             }
 
-            $aiServiceUrl = rtrim(env('AI_SERVICE_URL', 'http://localhost:5000'), '/');
+            $aiServiceUrl = rtrim(config('services.ai.url', 'http://localhost:5000'), '/');
             $geojsonUrl = str_starts_with($analysis->geojson, 'http')
                 ? $analysis->geojson
                 : $aiServiceUrl . '/' . ltrim($analysis->geojson, '/');
@@ -230,7 +230,7 @@ Route::middleware('auth')->group(function () {
             }
 
             // Fallback to proxying via stream to avoid out-of-memory
-            $aiServiceUrl = rtrim(env('AI_SERVICE_URL', 'http://localhost:5000'), '/');
+            $aiServiceUrl = rtrim(config('services.ai.url', 'http://localhost:5000'), '/');
             $imageUrl = str_starts_with($analysis->result_image, 'http')
                 ? $analysis->result_image
                 : $aiServiceUrl . '/' . ltrim($analysis->result_image, '/');
@@ -271,7 +271,7 @@ Route::middleware('auth')->group(function () {
             }
 
             // Fallback to proxying from AI Service
-            $aiServiceUrl = rtrim(env('AI_SERVICE_URL', 'http://localhost:5000'), '/');
+            $aiServiceUrl = rtrim(config('services.ai.url', 'http://localhost:5000'), '/');
             $tileUrl = $aiServiceUrl . '/' . $tilesDir . "/{$z}/{$x}/{$y}.png";
 
             Log::info("Proxying tile request from {$tileUrl}");
@@ -305,7 +305,7 @@ Route::middleware('auth')->group(function () {
             }
 
             // Fallback to proxying from AI Service
-            $aiServiceUrl = rtrim(env('AI_SERVICE_URL', 'http://localhost:5000'), '/');
+            $aiServiceUrl = rtrim(config('services.ai.url', 'http://localhost:5000'), '/');
             $tileImageUrl = $aiServiceUrl . '/' . rtrim($analysis->tiles, '/') . '/' . $filename;
 
             Log::info("Proxying individual tile image request from {$tileImageUrl}");
