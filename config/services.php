@@ -37,6 +37,7 @@ return [
 
     'ai' => [
         'url' => env('AI_SERVICE_URL', 'http://localhost:5000'),
+        'local_path' => env('AI_SERVICE_LOCAL_PATH', '/home/aditnugroho/ai-service'),
     ],
 
 ];

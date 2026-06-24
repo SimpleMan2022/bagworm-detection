@@ -143,7 +143,7 @@ Route::middleware('auth')->group(function () {
 
         $tileImages = [];
         if ($analysis->tiles && is_string($analysis->tiles)) {
-            $localTilesDir = '/home/aditnugroho/ai-service/' . rtrim($analysis->tiles, '/');
+            $localTilesDir = rtrim(config('services.ai.local_path'), '/') . '/' . rtrim($analysis->tiles, '/');
             if (is_dir($localTilesDir)) {
                 $files = glob($localTilesDir . '/*_tile_*.png');
                 if ($files) {
@@ -180,7 +180,7 @@ Route::middleware('auth')->group(function () {
             }
 
             // Try local file first (fast & memory-efficient)
-            $localPath = '/home/aditnugroho/ai-service/' . ltrim($analysis->geojson, '/');
+            $localPath = rtrim(config('services.ai.local_path'), '/') . '/' . ltrim($analysis->geojson, '/');
             if (file_exists($localPath)) {
                 Log::info("Serving GeoJSON directly from local filesystem: {$localPath}");
                 return response()->file($localPath, [
@@ -223,7 +223,7 @@ Route::middleware('auth')->group(function () {
             }
 
             // Try local file first (fast & memory-efficient)
-            $localPath = '/home/aditnugroho/ai-service/' . ltrim($analysis->result_image, '/');
+            $localPath = rtrim(config('services.ai.local_path'), '/') . '/' . ltrim($analysis->result_image, '/');
             if (file_exists($localPath)) {
                 Log::info("Serving image directly from local filesystem: {$localPath}");
                 return response()->file($localPath);
@@ -264,7 +264,7 @@ Route::middleware('auth')->group(function () {
 
             // Try local file first
             $tilesDir = rtrim($analysis->tiles, '/');
-            $localPath = '/home/aditnugroho/ai-service/' . $tilesDir . "/{$z}/{$x}/{$y}.png";
+            $localPath = rtrim(config('services.ai.local_path'), '/') . '/' . $tilesDir . "/{$z}/{$x}/{$y}.png";
 
             if (file_exists($localPath)) {
                 return response()->file($localPath);
@@ -299,7 +299,7 @@ Route::middleware('auth')->group(function () {
                 abort(403, 'Akses ditolak.');
             }
 
-            $localPath = '/home/aditnugroho/ai-service/' . rtrim($analysis->tiles, '/') . '/' . $filename;
+            $localPath = rtrim(config('services.ai.local_path'), '/') . '/' . rtrim($analysis->tiles, '/') . '/' . $filename;
             if (file_exists($localPath)) {
                 return response()->file($localPath);
             }
