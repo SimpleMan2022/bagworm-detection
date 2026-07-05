@@ -84,10 +84,11 @@ class TileAnalysisController extends Controller
 
             Log::info("[TileAnalysis] Result: " . json_encode($result));
 
-            // Build the annotated image URL via the existing proxy route
+            // Build the annotated image URL via the proxy route
             $annotatedImageUrl = null;
             if (!empty($result['annotated_image'])) {
-                $annotatedImageUrl = $this->aiBaseUrl . '/' . ltrim($result['annotated_image'], '/');
+                $filename = basename($result['annotated_image']);
+                $annotatedImageUrl = route('analisis-tile.image', ['filename' => $filename]);
             }
 
             return response()->json([
@@ -107,5 +108,43 @@ class TileAnalysisController extends Controller
                 'message' => 'Gagal menjalankan deteksi: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Serve annotated tile image from local filesystem or proxy from AI service.
+     */
+    public function serveAnnotatedImage(string $filename)
+    {
+        $filename = basename($filename); // Protect against directory traversal
+
+        // 1. Try local file first (fast & memory-efficient)
+        $localPath = rtrim(config('services.ai.local_path'), '/') . '/results/' . $filename;
+        if (file_exists($localPath)) {
+            Log::info("[TileAnalysis] Serving annotated image directly from local filesystem: {$localPath}");
+            return response()->file($localPath);
+        }
+
+        // 2. Fallback to proxying from AI Service
+        $imageUrl = $this->aiBaseUrl . '/results/' . $filename;
+        Log::info("[TileAnalysis] Local file not found. Proxying annotated image from: {$imageUrl}");
+
+        try {
+            $response = Http::timeout(15)->withOptions(['stream' => true])->get($imageUrl);
+            if ($response->successful()) {
+                return response()->stream(function () use ($response) {
+                    $body = $response->getBody();
+                    while (!$body->eof()) {
+                        echo $body->read(1024 * 8);
+                    }
+                }, 200, [
+                    'Content-Type' => $response->header('Content-Type') ?: 'image/jpeg',
+                    'Content-Length' => $response->header('Content-Length'),
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error("[TileAnalysis] Proxy annotated image failed: " . $e->getMessage());
+        }
+
+        abort(404, 'Gambar anotasi tidak ditemukan.');
     }
 }

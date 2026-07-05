@@ -350,6 +350,7 @@ Route::middleware('auth')->group(function () {
     // Tile Analysis — accessible to all authenticated users
     Route::get('/analisis-tile', [TileAnalysisController::class, 'index'])->name('analisis-tile');
     Route::post('/analisis-tile/analyze', [TileAnalysisController::class, 'analyze'])->name('analisis-tile.analyze');
+    Route::get('/analisis-tile/image/{filename}', [TileAnalysisController::class, 'serveAnnotatedImage'])->name('analisis-tile.image');
 
     // Role-Based: Kepala Divisi only
     Route::middleware('role:kepala_divisi')->group(function () {
