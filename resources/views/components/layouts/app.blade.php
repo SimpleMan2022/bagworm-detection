@@ -23,7 +23,20 @@
 
     @stack('styles')
 </head>
-<body class="h-full font-sans text-gray-800 antialiased" x-data="{ sidebarOpen: false }">
+<body class="h-full font-sans text-gray-800 antialiased" x-data="{ 
+    sidebarOpen: false, 
+    guideOpen: false, 
+    guideStep: 0,
+    init() {
+        if (!localStorage.getItem('pv_guide_seen')) {
+            setTimeout(() => { this.guideOpen = true; }, 1200);
+        }
+    },
+    closeGuide() {
+        localStorage.setItem('pv_guide_seen', 'true');
+        this.guideOpen = false;
+    }
+}">
     <div class="min-h-screen bg-slate-50/50">
         
         <!-- Mobile Sidebar Overlay & Sidebar (Alpine.js controlled) -->
@@ -196,6 +209,12 @@
                 <!-- Right Section: Alerts/Notifications & User Profile Dropdown -->
                 <div class="flex items-center gap-x-4 lg:gap-x-6">
                     
+                    <!-- Help/Guide Tour Button -->
+                    <button type="button" @click="guideOpen = true; guideStep = 0" class="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500 rounded-full transition-colors duration-200 flex items-center gap-1.5 focus:outline-none" title="Bantuan & Panduan">
+                        <i data-lucide="help-circle" class="h-6 w-6"></i>
+                        <span class="hidden sm:inline text-xs font-extrabold text-gray-500">Panduan</span>
+                    </button>
+
                     <!-- Notifications Dropdown -->
                     <div class="relative" x-data="{ notificationsOpen: false }">
                         <button type="button" @click="notificationsOpen = !notificationsOpen" class="relative -m-2.5 p-2.5 text-gray-400 hover:text-gray-500 rounded-full transition-colors duration-200">
@@ -334,6 +353,191 @@
                     </p>
                 </div>
             </footer>
+
+        </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- USER GUIDE TOUR MODAL                                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div x-show="guideOpen" 
+         class="fixed inset-0 z-50 flex items-center justify-center p-4" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         style="display: none;">
+        
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" @click="closeGuide()"></div>
+
+        <!-- Modal Box -->
+        <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 z-10 overflow-hidden flex flex-col justify-between"
+             x-show="guideOpen"
+             x-transition:enter="transition ease-out duration-300 transform"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200 transform"
+             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+             x-transition:leave-end="opacity-0 scale-95 translate-y-4">
+
+            <!-- Close icon -->
+            <button @click="closeGuide()" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-slate-50 transition duration-150">
+                <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+
+            <!-- Guide Slide Content -->
+            <div class="space-y-6 flex-1 min-h-[340px] flex flex-col justify-center">
+                
+                <!-- Slide 0: Welcome -->
+                <div x-show="guideStep === 0" class="text-center space-y-4" x-transition>
+                    <div class="mx-auto w-16 h-16 rounded-2xl bg-green-50 border border-green-100 text-green-600 flex items-center justify-center shadow-inner">
+                        <i data-lucide="trees" class="h-8 w-8"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-gray-900">Selamat Datang di PalmVision AI</h3>
+                        <p class="text-xs text-gray-400 font-semibold mt-1">Sistem Cerdas Analisis Kesehatan Kebun Kelapa Sawit</p>
+                    </div>
+                    <p class="text-sm text-gray-600 font-medium leading-relaxed max-w-xs mx-auto">
+                        PalmVision AI memetakan populasi pohon kelapa sawit dan mengidentifikasi pohon terdampak hama <strong>Ulat Kantong (Infested)</strong> serta penyakit <strong>Ganoderma (Tidak Sehat)</strong> dari citra drone.
+                    </p>
+                    <div class="pt-2 text-left bg-slate-50 border border-slate-100 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-bold text-gray-700">
+                            <i data-lucide="shield-check" class="h-4.5 w-4.5 text-green-500"></i>
+                            <span>Deteksi Cepat & Akurat (YOLOv8)</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-bold text-gray-700">
+                            <i data-lucide="map" class="h-4.5 w-4.5 text-green-500"></i>
+                            <span>Ekspor Laporan Geospasial GeoJSON</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 1: Full GeoTIFF Analysis -->
+                <div x-show="guideStep === 1" class="space-y-4" x-transition style="display: none;">
+                    <div class="w-12 h-12 rounded-xl bg-green-50 border border-green-100 text-green-600 flex items-center justify-center">
+                        <i data-lucide="satellite-dish" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">1. Analisis Penuh GeoTIFF</h3>
+                        <p class="text-xs text-gray-400 font-semibold mt-0.5">Pemetaan blok berskala besar menggunakan citra drone.</p>
+                    </div>
+                    <p class="text-sm text-gray-600 font-medium leading-relaxed">
+                        Fitur utama untuk memetakan satu blok kebun utuh:
+                    </p>
+                    <ul class="text-xs space-y-2.5 text-gray-600 font-semibold">
+                        <li class="flex items-start gap-2">
+                            <span class="mt-0.5 w-4 h-4 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-[10px]">1</span>
+                            <span><strong>Pilih Blok/Lokasi:</strong> Blok 1-15 dari dropdown atau isi manual jika belum terdaftar.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="mt-0.5 w-4 h-4 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-[10px]">2</span>
+                            <span><strong>Unggah GeoTIFF (.tif / .tiff):</strong> Upload aman dengan resumable chunk (bisa dilanjutkan jika koneksi terputus).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="mt-0.5 w-4 h-4 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-[10px]">3</span>
+                            <span><strong>Proses Latar Belakang:</strong> Otomatis membagi citra menjadi segmen-segmen tile, mendeteksi objek, dan memadukan peta visual.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 2: Quick Tile Testing -->
+                <div x-show="guideStep === 2" class="space-y-4" x-transition style="display: none;">
+                    <div class="w-12 h-12 rounded-xl bg-green-50 border border-green-100 text-green-600 flex items-center justify-center">
+                        <i data-lucide="scan-search" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">2. Uji Tile Cepat</h3>
+                        <p class="text-xs text-gray-400 font-semibold mt-0.5">Tes kecerdasan buatan pada gambar kecil tanpa nama blok.</p>
+                    </div>
+                    <p class="text-sm text-gray-600 font-medium leading-relaxed">
+                        Gunakan tab <strong>Uji Tile Cepat</strong> jika hanya ingin menguji kemampuan deteksi model secara instan:
+                    </p>
+                    <ul class="text-xs space-y-2.5 text-gray-600 font-semibold">
+                        <li class="flex items-start gap-2">
+                            <span class="mt-0.5 w-4 h-4 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-[10px]">A</span>
+                            <span><strong>Gambar Contoh:</strong> Klik salah satu thumbnail contoh (Sehat, Tidak Sehat, Terdampak) untuk hasil instan.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="mt-0.5 w-4 h-4 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-[10px]">B</span>
+                            <span><strong>Unggah Mandiri:</strong> Seret atau pilih file gambar JPEG/PNG apa saja untuk mendeteksi koordinat pohon secara lokal.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 3: Reports and Overlay Map -->
+                <div x-show="guideStep === 3" class="space-y-4" x-transition style="display: none;">
+                    <div class="w-12 h-12 rounded-xl bg-green-50 border border-green-100 text-green-600 flex items-center justify-center">
+                        <i data-lucide="file-text" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">3. Laporan & Peta Hasil</h3>
+                        <p class="text-xs text-gray-400 font-semibold mt-0.5">Analisis visual terperinci kondisi kebun sawit.</p>
+                    </div>
+                    <p class="text-sm text-gray-600 font-medium leading-relaxed">
+                        Halaman detail riwayat analisis menyajikan data lengkap untuk pengambilan keputusan:
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 text-[10px] font-bold text-gray-700">
+                        <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="eye" class="h-4 w-4 text-green-600"></i>
+                            <span>Peta Overlay Interaktif</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="download" class="h-4 w-4 text-green-600"></i>
+                            <span>Download Laporan PDF</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="h-4 w-4 text-green-600"></i>
+                            <span>Unduh GIS (GeoJSON)</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="pie-chart" class="h-4 w-4 text-green-600"></i>
+                            <span>Statistik & Grafik</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Section -->
+            <div class="border-t border-gray-100 pt-5 flex items-center justify-between mt-6 shrink-0">
+                
+                <!-- Dots indicators -->
+                <div class="flex items-center gap-1.5">
+                    <template x-for="i in [0, 1, 2, 3]" :key="i">
+                        <button type="button" @click="guideStep = i" 
+                            class="h-2 rounded-full transition-all duration-200"
+                            :class="guideStep === i ? 'w-5 bg-green-600' : 'w-2 bg-gray-200 hover:bg-gray-300'"></button>
+                    </template>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="closeGuide()" 
+                        class="text-xs font-bold text-gray-400 hover:text-gray-600 px-3 py-2 rounded-xl transition duration-150">
+                        Lewati
+                    </button>
+                    
+                    <button type="button" x-show="guideStep > 0" @click="guideStep--" 
+                        class="text-xs font-bold text-gray-600 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 rounded-xl transition duration-150 border border-slate-100">
+                        Kembali
+                    </button>
+                    
+                    <button type="button" x-show="guideStep < 3" @click="guideStep++" 
+                        class="text-xs font-bold text-white bg-green-600 hover:bg-green-700 px-4 py-2 rounded-xl transition duration-150 shadow-md shadow-green-600/10 flex items-center gap-1">
+                        Lanjut
+                        <i data-lucide="chevron-right" class="h-3 w-3"></i>
+                    </button>
+                    
+                    <button type="button" x-show="guideStep === 3" @click="closeGuide()" 
+                        class="text-xs font-bold text-white bg-green-600 hover:bg-green-700 px-4 py-2 rounded-xl transition duration-150 shadow-md shadow-green-600/10">
+                        Mulai Sekarang
+                    </button>
+                </div>
+            </div>
 
         </div>
     </div>

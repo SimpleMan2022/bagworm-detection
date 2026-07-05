@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\TileAnalysisController;
 use App\Models\Analysis;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -338,17 +339,20 @@ Route::middleware('auth')->group(function () {
 
     // Role-Based: Staff only
     Route::middleware('role:staff')->group(function () {
-        Route::get('/analisis-baru', function () {
-            return view('analisis-baru');
-        })->name('analisis-baru');
+        Route::get('/analisis-baru', [AnalysisController::class, 'create'])->name('analisis-baru');
+        Route::post('/analisis-baru/begin', [AnalysisController::class, 'begin'])->name('analisis-baru.begin');
         Route::post('/analisis-baru', [AnalysisController::class, 'store'])->name('analisis-baru.store');
+        Route::get('/analisis-baru/check-upload', [AnalysisController::class, 'checkUpload'])->name('analisis-baru.check-upload');
         Route::post('/analisis-baru/upload-chunk', [AnalysisController::class, 'uploadChunk'])->name('analisis-baru.upload-chunk');
+        Route::post('/analisis-baru/process', [AnalysisController::class, 'process'])->name('analisis-baru.process');
     });
+
+    // Tile Analysis — accessible to all authenticated users
+    Route::get('/analisis-tile', [TileAnalysisController::class, 'index'])->name('analisis-tile');
+    Route::post('/analisis-tile/analyze', [TileAnalysisController::class, 'analyze'])->name('analisis-tile.analyze');
 
     // Role-Based: Kepala Divisi only
     Route::middleware('role:kepala_divisi')->group(function () {
-        Route::delete('/analisis/{id}', [AnalysisController::class, 'destroy'])->name('analisis.destroy');
-
         // Staff CRUD
         Route::get('/kelola-staff', [StaffController::class, 'index'])->name('staff.index');
         Route::get('/kelola-staff/tambah', [StaffController::class, 'create'])->name('staff.create');

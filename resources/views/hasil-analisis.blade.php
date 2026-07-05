@@ -41,6 +41,131 @@
             </div>
         </div>
 
+        <!-- 2 Column Details Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: AI Summary & Block Metadata (7/12 width) -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- AI Summary Card -->
+                <x-card class="bg-slate-50 border border-slate-100" title="Ringkasan AI Agronomis">
+                    <x-slot:header>
+                        <div class="flex items-center gap-2 px-6 py-4.5 border-b border-gray-100 bg-green-50/50">
+                            <div class="p-1.5 bg-green-600 text-white rounded-lg">
+                                <i data-lucide="sparkles" class="h-4 w-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-green-900 leading-none">ANALISIS KONDISI KEBUN</h4>
+                                <span class="text-[10px] text-green-700 font-semibold mt-0.5 inline-block">Ringkasan Hasil Sensor Geospasial</span>
+                            </div>
+                        </div>
+                    </x-slot:header>
+
+                    <div class="text-xs font-medium text-gray-600 leading-relaxed space-y-3">
+                        <p>
+                            Berdasarkan ekstraksi sensor geospasial di <strong>{{ $analysis->block_name }}</strong>, model mendeteksi tingkat serangan hama ulat kantong (bagworm) sebesar <span class="text-rose-600 font-bold" x-text="analysisResults.infested_percent + '%'"></span> (<span x-text="analysisResults.infested"></span> pohon <strong>Terdampak</strong>), serta indikasi penyakit non-hama seperti Ganoderma sebesar <span class="text-amber-600 font-bold" x-text="analysisResults.unhealthy_percent + '%'"></span> (<span x-text="analysisResults.unhealthy"></span> pohon <strong>Tidak Sehat</strong>).
+                        </p>
+                    </div>
+                </x-card>
+
+                <!-- Metadata Card -->
+                <x-card>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-start pb-4 border-b border-gray-100">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-900 leading-tight">{{ $analysis->block_name }}</h3>
+                            </div>
+                            @if($analysis->unhealthy > 0 || $analysis->infested > 0)
+                                <x-badge variant="warning">Butuh Pengendalian</x-badge>
+                            @else
+                                <x-badge variant="success">Normal</x-badge>
+                            @endif
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Total Populasi</span>
+                                <span class="text-xl font-extrabold text-gray-900 mt-1 block">{{ number_format($analysis->total) }} <span class="text-xs text-gray-500 font-medium">Pohon</span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Terdampak & Penyakit</span>
+                                <span class="text-xl font-extrabold text-rose-600 mt-1 block" x-text="analysisResults.affected_percentage + '%'"></span>
+                            </div>
+                        </div>
+
+                        @if($analysis->description)
+                            <div class="border-t border-gray-50 pt-3">
+                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Catatan Analisis</span>
+                                <p class="text-xs font-semibold text-gray-600 mt-1 leading-relaxed">{{ $analysis->description }}</p>
+                            </div>
+                        @endif
+                    </div>
+                </x-card>
+            </div>
+
+            <!-- Right Column: Statistics & Distribution (5/12 width) -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Statistics Card -->
+                <x-card title="Statistik & Distribusi Kelas" subtitle="Rincian tingkat kesehatan sawit sesuai hasil klasifikasi AI">
+                    <div class="space-y-5 mt-4">
+                        
+                        <!-- Multi-Segment Horizontal Progress Bar -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center text-[11px] font-bold text-gray-500">
+                                <span>Distribusi Populasi</span>
+                                <span>100% Pohon</span>
+                            </div>
+                            <!-- Styled Multi-Segment Progress Bar -->
+                            <div class="h-3 w-full bg-slate-100 rounded-full flex overflow-hidden">
+                                <div class="bg-green-600 h-full transition-all duration-500" :style="'width: ' + analysisResults.healthy_percent + '%'" :title="'Sehat: ' + analysisResults.healthy_percent + '%'"></div>
+                                <div class="bg-rose-500 h-full transition-all duration-500" :style="'width: ' + analysisResults.infested_percent + '%'" :title="'Terdampak: ' + analysisResults.infested_percent + '%'"></div>
+                                <div class="bg-amber-500 h-full transition-all duration-500" :style="'width: ' + analysisResults.unhealthy_percent + '%'" :title="'Tidak Sehat: ' + analysisResults.unhealthy_percent + '%'"></div>
+                            </div>
+                        </div>
+
+                        <!-- Class stats with metrics and badges -->
+                        <div class="space-y-3.5">
+                            <!-- Sehat -->
+                            <div class="flex items-center justify-between border-b border-gray-50 pb-2.5">
+                                <div class="flex items-center gap-2">
+                                    <x-badge variant="success" class="!px-2.5 !py-0.5">Sehat</x-badge>
+                                    <span class="text-xs font-bold text-gray-500">Kondisi Normal</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-extrabold text-gray-900" x-text="analysisResults.healthy"></span>
+                                    <span class="text-xs font-bold text-gray-400 ml-1.5" x-text="analysisResults.healthy_percent + '%'"></span>
+                                </div>
+                            </div>
+
+                            <!-- Terdampak -->
+                            <div class="flex items-center justify-between border-b border-gray-50 pb-2.5">
+                                <div class="flex items-center gap-2">
+                                    <x-badge variant="danger" class="!px-2.5 !py-0.5">Terdampak</x-badge>
+                                    <span class="text-xs font-bold text-gray-500">Serangan Ulat Kantong</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-extrabold text-rose-600" x-text="analysisResults.infested"></span>
+                                    <span class="text-xs font-bold text-gray-400 ml-1.5" x-text="analysisResults.infested_percent + '%'"></span>
+                                </div>
+                            </div>
+
+                            <!-- Tidak Sehat -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <x-badge variant="warning" class="!px-2.5 !py-0.5">Tidak Sehat</x-badge>
+                                    <span class="text-xs font-bold text-gray-500">Ganoderma / Non-Hama</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-extrabold text-amber-600" x-text="analysisResults.unhealthy"></span>
+                                    <span class="text-xs font-bold text-gray-400 ml-1.5" x-text="analysisResults.unhealthy_percent + '%'"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </x-card>
+            </div>
+        </div>
+
         <!-- Prominent Visualizer Section (Full Width Highlight) -->
         <div class="w-full mb-8">
             <x-card title="Visualisasi Deteksi AI" subtitle="Menampilkan citra drone (UAV) yang di-overlay dengan deteksi kesehatan sawit.">
@@ -142,8 +267,8 @@
                                         <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Detail Citra Segmen Deteksi AI</p>
                                     </div>
                                     <button type="button" 
-                                            @click="activeModalImage = null"
-                                            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition duration-200">
+                                             @click="activeModalImage = null"
+                                             class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition duration-200">
                                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
@@ -162,131 +287,6 @@
                 </div>
             </x-card>
         @endif
-
-        <!-- 2 Column Details Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <!-- Left Column: AI Summary & Block Metadata (7/12 width) -->
-            <div class="lg:col-span-7 space-y-6">
-                <!-- AI Summary Card -->
-                <x-card class="bg-slate-50 border border-slate-100" title="Ringkasan AI Agronomis">
-                    <x-slot:header>
-                        <div class="flex items-center gap-2 px-6 py-4.5 border-b border-gray-100 bg-green-50/50">
-                            <div class="p-1.5 bg-green-600 text-white rounded-lg">
-                                <i data-lucide="sparkles" class="h-4 w-4"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-xs font-bold text-green-900 leading-none">ANALISIS KONDISI KEBUN</h4>
-                                <span class="text-[10px] text-green-700 font-semibold mt-0.5 inline-block">Ringkasan Hasil Sensor Geospasial</span>
-                            </div>
-                        </div>
-                    </x-slot:header>
-
-                    <div class="text-xs font-medium text-gray-600 leading-relaxed space-y-3">
-                        <p>
-                            Berdasarkan ekstraksi sensor geospasial di <strong>{{ $analysis->block_name }}</strong>, model mendeteksi tingkat serangan hama ulat kantong (bagworm) sebesar <span class="text-amber-600 font-bold" x-text="analysisResults.infested_percent + '%'"></span> (<span x-text="analysisResults.infested"></span> pohon <strong>Terdampak</strong>), serta indikasi penyakit non-hama seperti Ganoderma sebesar <span class="text-rose-600 font-bold" x-text="analysisResults.unhealthy_percent + '%'"></span> (<span x-text="analysisResults.unhealthy"></span> pohon <strong>Tidak Sehat</strong>).
-                        </p>
-                    </div>
-                </x-card>
-
-                <!-- Metadata Card -->
-                <x-card>
-                    <div class="space-y-4">
-                        <div class="flex justify-between items-start pb-4 border-b border-gray-100">
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-900 leading-tight">{{ $analysis->block_name }}</h3>
-                            </div>
-                            @if($analysis->unhealthy > 0 || $analysis->infested > 0)
-                                <x-badge variant="warning">Butuh Pengendalian</x-badge>
-                            @else
-                                <x-badge variant="success">Normal</x-badge>
-                            @endif
-                        </div>
-                        
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Total Populasi</span>
-                                <span class="text-xl font-extrabold text-gray-900 mt-1 block">{{ number_format($analysis->total) }} <span class="text-xs text-gray-500 font-medium">Pohon</span></span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Terdampak & Penyakit</span>
-                                <span class="text-xl font-extrabold text-rose-600 mt-1 block" x-text="analysisResults.affected_percentage + '%'"></span>
-                            </div>
-                        </div>
-
-                        @if($analysis->description)
-                            <div class="border-t border-gray-50 pt-3">
-                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Catatan Analisis</span>
-                                <p class="text-xs font-semibold text-gray-600 mt-1 leading-relaxed">{{ $analysis->description }}</p>
-                            </div>
-                        @endif
-                    </div>
-                </x-card>
-            </div>
-
-            <!-- Right Column: Statistics & Distribution (5/12 width) -->
-            <div class="lg:col-span-5 space-y-6">
-                <!-- Statistics Card -->
-                <x-card title="Statistik & Distribusi Kelas" subtitle="Rincian tingkat kesehatan sawit sesuai hasil klasifikasi AI">
-                    <div class="space-y-5 mt-4">
-                        
-                        <!-- Multi-Segment Horizontal Progress Bar -->
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-[11px] font-bold text-gray-500">
-                                <span>Distribusi Populasi</span>
-                                <span>100% Pohon</span>
-                            </div>
-                            <!-- Styled Multi-Segment Progress Bar -->
-                            <div class="h-3 w-full bg-slate-100 rounded-full flex overflow-hidden">
-                                <div class="bg-green-600 h-full transition-all duration-500" :style="'width: ' + analysisResults.healthy_percent + '%'" :title="'Sehat: ' + analysisResults.healthy_percent + '%'"></div>
-                                <div class="bg-amber-500 h-full transition-all duration-500" :style="'width: ' + analysisResults.infested_percent + '%'" :title="'Terdampak: ' + analysisResults.infested_percent + '%'"></div>
-                                <div class="bg-rose-500 h-full transition-all duration-500" :style="'width: ' + analysisResults.unhealthy_percent + '%'" :title="'Tidak Sehat: ' + analysisResults.unhealthy_percent + '%'"></div>
-                            </div>
-                        </div>
-
-                        <!-- Class stats with metrics and badges -->
-                        <div class="space-y-3.5">
-                            <!-- Sehat -->
-                            <div class="flex items-center justify-between border-b border-gray-50 pb-2.5">
-                                <div class="flex items-center gap-2">
-                                    <x-badge variant="success" class="!px-2.5 !py-0.5">Sehat</x-badge>
-                                    <span class="text-xs font-bold text-gray-500">Kondisi Normal</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-sm font-extrabold text-gray-900" x-text="analysisResults.healthy"></span>
-                                    <span class="text-xs font-bold text-gray-400 ml-1.5" x-text="analysisResults.healthy_percent + '%'"></span>
-                                </div>
-                            </div>
-
-                            <!-- Terdampak -->
-                            <div class="flex items-center justify-between border-b border-gray-50 pb-2.5">
-                                <div class="flex items-center gap-2">
-                                    <x-badge variant="warning" class="!px-2.5 !py-0.5">Terdampak</x-badge>
-                                    <span class="text-xs font-bold text-gray-500">Serangan Ulat Kantong</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-sm font-extrabold text-gray-900" x-text="analysisResults.infested"></span>
-                                    <span class="text-xs font-bold text-gray-400 ml-1.5" x-text="analysisResults.infested_percent + '%'"></span>
-                                </div>
-                            </div>
-
-                            <!-- Tidak Sehat -->
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <x-badge variant="danger" class="!px-2.5 !py-0.5">Tidak Sehat</x-badge>
-                                    <span class="text-xs font-bold text-gray-500">Ganoderma / Non-Hama</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-sm font-extrabold text-rose-600" x-text="analysisResults.unhealthy"></span>
-                                    <span class="text-xs font-bold text-gray-400 ml-1.5" x-text="analysisResults.unhealthy_percent + '%'"></span>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </x-card>
-            </div>
-        </div>
 
     </div>
 </x-layouts.app>

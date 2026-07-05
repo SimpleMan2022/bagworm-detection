@@ -12,6 +12,8 @@ class Analysis extends Model
     protected $fillable = [
         'block_name',
         'description',
+        'status',
+        'temp_path',
         'healthy',
         'infested',
         'unhealthy',

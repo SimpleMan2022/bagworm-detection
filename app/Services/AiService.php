@@ -35,7 +35,8 @@ class AiService
             }
 
             // Attach the file stream and execute POST request
-            $response = Http::timeout(300)
+            // Timeout 1200s (20 min) — large image detection can take several minutes
+            $response = Http::timeout(1200)
                 ->attach(
                     'file',
                     fopen($filePath, 'r'),

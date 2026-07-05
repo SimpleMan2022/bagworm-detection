@@ -18,7 +18,7 @@
                         label: '{{ $item->health_percentage >= 90 ? 'Sehat' : ($item->infested > 0 ? 'Terdampak (Ulat Kantong)' : 'Tidak Sehat (Ganoderma)') }}',
                         healthPercent: '{{ number_format($item->health_percentage, 2) }}%',
                         healthVal: {{ $item->health_percentage }},
-                        badge: '{{ $item->health_percentage >= 90 ? 'success' : ($item->infested > 0 ? 'warning' : 'danger') }}'
+                        badge: '{{ $item->health_percentage >= 90 ? 'success' : ($item->infested > 0 ? 'danger' : 'warning') }}'
                     },
                 @endforeach
             @endif
@@ -128,16 +128,7 @@
                                     <x-button variant="text" class="!py-1.5 !px-3 text-xs text-green-600 hover:text-green-700" icon="download" href="#" x-bind:href="'/hasil-analisis/' + item.id + '/geojson'" x-bind:download="item.blok + '_detection.geojson'">
                                         Download
                                     </x-button>
-                                    @if(auth()->user()->role === 'kepala_divisi')
-                                    <form x-bind:action="'/analisis/' + item.id" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus analisis ini?')" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 shadow-sm hover:bg-red-50 hover:text-red-700 transition active:scale-95">
-                                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-                                            Hapus
-                                        </button>
-                                    </form>
-                                    @endif
+
                                 </div>
                             </td>
                         </tr>

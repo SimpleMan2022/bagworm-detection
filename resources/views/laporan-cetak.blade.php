@@ -165,15 +165,15 @@
                         <span class="text-lg font-extrabold text-green-600 mt-1 block">{{ number_format($analysis->healthy) }}</span>
                         <span class="text-[9px] font-semibold text-green-600">{{ $analysis->health_percentage }}%</span>
                     </div>
-                    <div class="bg-amber-50/50 border border-amber-100 rounded-xl p-4 text-center print-card">
-                        <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Terdampak</span>
-                        <span class="text-lg font-extrabold text-amber-600 mt-1 block">{{ number_format($analysis->infested) }}</span>
-                        <span class="text-[9px] font-semibold text-amber-600">{{ $analysis->total > 0 ? round(($analysis->infested / $analysis->total) * 100, 2) : 0 }}%</span>
-                    </div>
                     <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-4 text-center print-card">
-                        <span class="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">Tidak Sehat</span>
-                        <span class="text-lg font-extrabold text-rose-600 mt-1 block">{{ number_format($analysis->unhealthy) }}</span>
-                        <span class="text-[9px] font-semibold text-rose-600">{{ $analysis->total > 0 ? round(($analysis->unhealthy / $analysis->total) * 100, 2) : 0 }}%</span>
+                        <span class="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">Terdampak</span>
+                        <span class="text-lg font-extrabold text-rose-600 mt-1 block">{{ number_format($analysis->infested) }}</span>
+                        <span class="text-[9px] font-semibold text-rose-600">{{ $analysis->total > 0 ? round(($analysis->infested / $analysis->total) * 100, 2) : 0 }}%</span>
+                    </div>
+                    <div class="bg-amber-50/50 border border-amber-100 rounded-xl p-4 text-center print-card">
+                        <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Tidak Sehat</span>
+                        <span class="text-lg font-extrabold text-amber-600 mt-1 block">{{ number_format($analysis->unhealthy) }}</span>
+                        <span class="text-[9px] font-semibold text-amber-600">{{ $analysis->total > 0 ? round(($analysis->unhealthy / $analysis->total) * 100, 2) : 0 }}%</span>
                     </div>
                 </div>
             </div>
@@ -203,14 +203,14 @@
                         <tbody class="divide-y divide-slate-100">
                             @if($analysis->infested > 0)
                                 <tr>
-                                    <td class="px-4 py-3 font-semibold text-amber-700">Terdampak (Ulat Kantong)</td>
+                                    <td class="px-4 py-3 font-semibold text-rose-700">Terdampak (Ulat Kantong)</td>
                                     <td class="px-4 py-3 text-slate-600">Lakukan aplikasi insektisida sistemik / hayati (Bacillus thuringiensis) dan pasang perangkap feromon. Pasang tanaman inang musuh alami (Beneficial plants) seperti Turnera subulata.</td>
                                     <td class="px-4 py-3"><span class="inline-block px-2 py-0.5 text-[9px] font-extrabold text-red-700 bg-red-50 border border-red-200 rounded">Tinggi</span></td>
                                 </tr>
                             @endif
                             @if($analysis->unhealthy > 0)
                                 <tr>
-                                    <td class="px-4 py-3 font-semibold text-rose-700">Tidak Sehat (Ganoderma / Lainnya)</td>
+                                    <td class="px-4 py-3 font-semibold text-amber-700">Tidak Sehat (Ganoderma / Lainnya)</td>
                                     <td class="px-4 py-3 text-slate-600">Lakukan sensus detail di lapangan, bongkar pohon jika positif Ganoderma tingkat lanjut untuk mencegah penularan akar. Aplikasikan Trichoderma pada tanaman sekitar.</td>
                                     <td class="px-4 py-3"><span class="inline-block px-2 py-0.5 text-[9px] font-extrabold text-orange-700 bg-orange-50 border border-orange-200 rounded">Sedang</span></td>
                                 </tr>

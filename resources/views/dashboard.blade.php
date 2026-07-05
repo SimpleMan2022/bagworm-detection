@@ -89,14 +89,14 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pohon Terdampak</p>
-                        <h4 class="mt-2 text-2xl font-extrabold text-amber-600">{{ number_format($infestedTrees) }}</h4>
+                        <h4 class="mt-2 text-2xl font-extrabold text-rose-600">{{ number_format($infestedTrees) }}</h4>
                     </div>
-                    <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
+                    <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
                         <i data-lucide="bug" class="h-5 w-5"></i>
                     </div>
                 </div>
                 <div class="mt-4 flex items-center gap-1 text-[11px] text-gray-400 font-semibold">
-                    <x-badge variant="warning" class="!py-0 !px-1.5 text-[9px]">Ulat Kantong</x-badge>
+                    <x-badge variant="danger" class="!py-0 !px-1.5 text-[9px]">Ulat Kantong</x-badge>
                     <span>{{ number_format($infestedPercentage, 2) }}% populasi</span>
                 </div>
             </x-card>
@@ -106,14 +106,14 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pohon Tidak Sehat</p>
-                        <h4 class="mt-2 text-2xl font-extrabold text-rose-600">{{ number_format($unhealthyTrees) }}</h4>
+                        <h4 class="mt-2 text-2xl font-extrabold text-amber-600">{{ number_format($unhealthyTrees) }}</h4>
                     </div>
-                    <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
+                    <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
                         <i data-lucide="alert-triangle" class="h-5 w-5"></i>
                     </div>
                 </div>
                 <div class="mt-4 flex items-center gap-1 text-[11px] text-gray-400 font-semibold">
-                    <x-badge variant="danger" class="!py-0 !px-1.5 text-[9px]">Ganoderma / Non-Hama</x-badge>
+                    <x-badge variant="warning" class="!py-0 !px-1.5 text-[9px]">Ganoderma / Non-Hama</x-badge>
                     <span>{{ number_format($unhealthyPercentage, 2) }}% populasi</span>
                 </div>
             </x-card>
@@ -188,11 +188,11 @@
                                         stroke-dasharray="{{ $healthyPercentage }} {{ 100 - $healthyPercentage }}" stroke-dashoffset="0"></circle>
                                     
                                     <!-- Infested (Terdampak) -->
-                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" stroke-width="3.5" 
+                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" stroke-width="3.5" 
                                         stroke-dasharray="{{ $infestedPercentage }} {{ 100 - $infestedPercentage }}" stroke-dashoffset="-{{ $healthyPercentage }}"></circle>
                                     
                                     <!-- Unhealthy (Tidak Sehat) -->
-                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" stroke-width="3.5" 
+                                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" stroke-width="3.5" 
                                         stroke-dasharray="{{ $unhealthyPercentage }} {{ 100 - $unhealthyPercentage }}" stroke-dashoffset="-{{ $healthyPercentage + $infestedPercentage }}"></circle>
                                 @else
                                     <circle cx="18" cy="18" r="15.915" fill="none" stroke="#E2E8F0" stroke-width="3.5"></circle>
@@ -221,8 +221,8 @@
                             <!-- Terdampak (Hama) -->
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="h-3 w-3 rounded bg-amber-500"></span>
-                                    <span class="text-gray-600">Terdampak <span class="text-[10px] text-amber-600 font-normal">(Ulat Kantong)</span></span>
+                                    <span class="h-3 w-3 rounded bg-rose-500"></span>
+                                    <span class="text-gray-600">Terdampak <span class="text-[10px] text-rose-600 font-normal">(Ulat Kantong)</span></span>
                                 </div>
                                 <div class="text-right">
                                     <span class="text-gray-900 font-bold">{{ number_format($infestedTrees) }}</span>
@@ -232,8 +232,8 @@
                             <!-- Tidak Sehat (Penyakit) -->
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="h-3 w-3 rounded bg-rose-500"></span>
-                                    <span class="text-gray-600">Tidak Sehat <span class="text-[10px] text-rose-600 font-normal">(Non-Hama)</span></span>
+                                    <span class="h-3 w-3 rounded bg-amber-500"></span>
+                                    <span class="text-gray-600">Tidak Sehat <span class="text-[10px] text-amber-600 font-normal">(Non-Hama)</span></span>
                                 </div>
                                 <div class="text-right">
                                     <span class="text-gray-900 font-bold">{{ number_format($unhealthyTrees) }}</span>
@@ -262,16 +262,16 @@
                         <tr class="hover:bg-slate-50/40 transition-colors cursor-pointer" onclick="window.location.href='{{ route('hasil-analisis', ['id' => $item->id]) }}'">
                             <td class="px-6 py-4.5 font-bold text-gray-900">{{ $item->block_name }}</td>
                             <td class="px-6 py-4.5 font-semibold text-xs text-gray-500">{{ $item->created_at->format('d M Y') }}</td>
-                            <td class="px-6 py-4.5">
+                             <td class="px-6 py-4.5">
                                 @if($item->health_percentage >= 90)
                                     <x-badge variant="success">Sehat</x-badge>
                                 @elseif($item->infested > 0)
-                                    <x-badge variant="warning">Terdampak (Ulat Kantong)</x-badge>
+                                    <x-badge variant="danger">Terdampak (Ulat Kantong)</x-badge>
                                 @else
-                                    <x-badge variant="danger">Tidak Sehat</x-badge>
+                                    <x-badge variant="warning">Tidak Sehat</x-badge>
                                 @endif
                             </td>
-                            <td class="px-6 py-4.5 font-bold text-sm {{ $item->health_percentage >= 90 ? 'text-green-600' : ($item->infested > 0 ? 'text-amber-600' : 'text-rose-600') }}">
+                            <td class="px-6 py-4.5 font-bold text-sm {{ $item->health_percentage >= 90 ? 'text-green-600' : ($item->infested > 0 ? 'text-rose-600' : 'text-amber-600') }}">
                                 {{ number_format($item->health_percentage, 2) }}% Sehat
                             </td>
                         </tr>
